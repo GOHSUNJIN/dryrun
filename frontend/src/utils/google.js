@@ -94,7 +94,9 @@ async function gfetch(url, opts = {}) {
     _token = null
     clearStoredToken()
     const fresh = await signIn()
-    return fetch(url, { ...opts, headers: { Authorization: `Bearer ${fresh}`, ...(opts.headers || {}) } })
+    const retry = await fetch(url, { ...opts, headers: { Authorization: `Bearer ${fresh}`, ...(opts.headers || {}) } })
+    if (retry.status === 401) throw new Error('Google access was revoked. Please reconnect your account in Settings.')
+    return retry
   }
   return r
 }

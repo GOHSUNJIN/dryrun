@@ -11,15 +11,16 @@ export function loadSessions() {
 }
 
 export function saveSessions(sessions) {
-  try {
-    localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions))
-  } catch (e) {
-    // QuotaExceededError: drop oldest session and retry once
+  let arr = sessions
+  while (arr.length > 0) {
     try {
-      const trimmed = sessions.slice(0, sessions.length - 1)
-      localStorage.setItem(SESSIONS_KEY, JSON.stringify(trimmed))
-    } catch (e2) { console.warn('[storage] saveSessions failed after trim; storage may be full:', e2) }
+      localStorage.setItem(SESSIONS_KEY, JSON.stringify(arr))
+      return
+    } catch {
+      arr = arr.slice(0, arr.length - 1)
+    }
   }
+  console.warn('[storage] saveSessions: storage full, all sessions dropped')
 }
 
 export function saveSession(sessionSummary) {

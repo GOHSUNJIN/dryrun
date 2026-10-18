@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { TrendingDown, TrendingUp, Award, Zap, Minus, RotateCcw, ArrowLeft, ChevronRight, Home } from 'lucide-react'
 import { PERSONAS } from '../data.js'
@@ -23,6 +23,8 @@ const MARKER_COLORS = {
 export default function Debrief({ navigate, session }) {
   const [selected, setSelected]       = useState(1)
   const [filterPersonaId, setFilterPersonaId] = useState(null)
+
+  useEffect(() => { setFilterPersonaId(null); setSelected(1) }, [session?.id])
 
   const sessionPersonas  = session?.personaIds?.length
     ? PERSONAS.filter(p => session.personaIds.includes(p.id))

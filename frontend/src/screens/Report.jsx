@@ -62,9 +62,11 @@ export default function Report({ navigate, session }) {
       ? `${Math.floor((Date.now() - session.startTime) / 60000)} min`
       : '')
   )
-  const [reportDate] = useState(() =>
-    new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-  )
+  const [reportDate] = useState(() => {
+    if (session?.date) return session.date
+    const d = session?.startTime ? new Date(session.startTime) : new Date()
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  })
 
   const allPersonas = [...PERSONAS, ...loadCustomPersonas()]
   const personas = session?.personaIds?.length

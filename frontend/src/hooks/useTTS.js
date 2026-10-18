@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react'
+import { useCallback, useRef, useEffect } from 'react'
 import { loadVoiceSettings } from '../utils/storage.js'
 
 const PERSONA_VOICE = {
@@ -27,11 +27,14 @@ function getVoices() {
 }
 
 export function useTTS(speechOnRef) {
-  const ttsQueueRef = useRef([])
-  const ttsBusyRef  = useRef(false)
+  const ttsQueueRef  = useRef([])
+  const ttsBusyRef   = useRef(false)
+  const unmountedRef = useRef(false)
+
+  useEffect(() => () => { unmountedRef.current = true }, [])
 
   const flushTTS = useCallback(async () => {
-    if (ttsBusyRef.current || ttsQueueRef.current.length === 0) return
+    if (unmountedRef.current || ttsBusyRef.current || ttsQueueRef.current.length === 0) return
     if (!speechOnRef.current || typeof window === 'undefined' || !window.speechSynthesis) return
     const { text, speakerId } = ttsQueueRef.current.shift()
     const utter   = new SpeechSynthesisUtterance(text)
@@ -39,8 +42,8 @@ export function useTTS(speechOnRef) {
     const vs      = loadVoiceSettings()
     utter.pitch   = params.pitch
     utter.rate    = params.rate * (vs.rate || 1.0)
-    utter.onend   = () => { ttsBusyRef.current = false; flushTTS() }
-    utter.onerror = () => { ttsBusyRef.current = false; flushTTS() }
+    utter.onend   = () => { if (!unmountedRef.current) { ttsBusyRef.current = false; flushTTS() } }
+    utter.onerror = () => { if (!unmountedRef.current) { ttsBusyRef.current = false; flushTTS() } }
     ttsBusyRef.current = true
     try {
       await getVoices()

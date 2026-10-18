@@ -486,9 +486,17 @@ export default function RehearsalRoom({ navigate, session, updateSession }) {
           return
         }
 
+        const resolvedSpeaker = visiblePersonas.find(p => p.id === data.speaker)?.id ?? visiblePersonas[0]?.id
+        const followUp   = data.follow_up || null
+        const fuSpeaker  = followUp
+          ? (visiblePersonas.find(p => p.id === followUp.speaker)?.id
+              ?? visiblePersonas.find(p => p.id !== resolvedSpeaker)?.id
+              ?? resolvedSpeaker)
+          : null
+
         const replyMsg = {
           id: Date.now() + 1,
-          speaker: data.speaker,
+          speaker: resolvedSpeaker,
           text: data.text,
           time: getCurrentTime(),
           ...(data.source ? { source: data.source } : {}),
@@ -498,14 +506,13 @@ export default function RehearsalRoom({ navigate, session, updateSession }) {
         for (const cid of (data.conditions_met || [])) updatedConditions[cid] = true
 
         const hasCondMet = (data.conditions_met || []).length > 0
-        const followUp   = data.follow_up || null
 
         setTypingPersonaId(null)
         setLocalTranscript(updatedTranscript)
         setLocalConditions(updatedConditions)
-        setActiveSpeaker(data.speaker)
+        setActiveSpeaker(resolvedSpeaker)
         setAppearingMsgId(replyMsg.id)
-        enqueueSpeak(replyMsg.text, replyMsg.speaker)
+        enqueueSpeak(replyMsg.text, resolvedSpeaker)
 
         if (followUp) {
           setRoomState('speaking')
@@ -513,7 +520,7 @@ export default function RehearsalRoom({ navigate, session, updateSession }) {
           setPreRegenFollowUpState({ transcriptBeforeFollowUp: updatedTranscript, conditionsBeforeFollowUp: updatedConditions })
 
           setTimeout(() => {
-            setTypingPersonaId(followUp.speaker)
+            setTypingPersonaId(fuSpeaker)
             setRoomState('thinking')
           }, 2500)
 
@@ -524,7 +531,7 @@ export default function RehearsalRoom({ navigate, session, updateSession }) {
 
             const fuMsg = {
               id: Date.now() + 2,
-              speaker: followUp.speaker,
+              speaker: fuSpeaker,
               text: followUp.text,
               time: getCurrentTime(),
               isFollowUp: true,
@@ -535,9 +542,9 @@ export default function RehearsalRoom({ navigate, session, updateSession }) {
             setTypingPersonaId(null)
             setLocalTranscript(finalTranscript)
             setLocalConditions(finalConditions)
-            setActiveSpeaker(followUp.speaker)
+            setActiveSpeaker(fuSpeaker)
             setAppearingMsgId(fuMsg.id)
-            enqueueSpeak(fuMsg.text, followUp.speaker)
+            enqueueSpeak(fuMsg.text, fuSpeaker)
             updateSession({ transcript: finalTranscript, conditions: finalConditions })
             setPreRegenState({ transcriptBeforeAi: nextTranscript, conditionsBeforeAi: conditionsBeforeThisTurn })
 
@@ -697,9 +704,17 @@ export default function RehearsalRoom({ navigate, session, updateSession }) {
         return
       }
 
+      const resolvedSpeaker = visiblePersonas.find(p => p.id === data.speaker)?.id ?? visiblePersonas[0]?.id
+      const followUp   = data.follow_up || null
+      const fuSpeaker  = followUp
+        ? (visiblePersonas.find(p => p.id === followUp.speaker)?.id
+            ?? visiblePersonas.find(p => p.id !== resolvedSpeaker)?.id
+            ?? resolvedSpeaker)
+        : null
+
       const replyMsg = {
         id: Date.now() + 1,
-        speaker: data.speaker,
+        speaker: resolvedSpeaker,
         text: data.text,
         time: getCurrentTime(),
         ...(data.source ? { source: data.source } : {}),
@@ -709,14 +724,13 @@ export default function RehearsalRoom({ navigate, session, updateSession }) {
       for (const cid of (data.conditions_met || [])) updatedConditions[cid] = true
 
       const hasCondMet = (data.conditions_met || []).length > 0
-      const followUp   = data.follow_up || null
 
       setTypingPersonaId(null)
       setLocalTranscript(updatedTranscript)
       setLocalConditions(updatedConditions)
-      setActiveSpeaker(data.speaker)
+      setActiveSpeaker(resolvedSpeaker)
       setAppearingMsgId(replyMsg.id)
-      enqueueSpeak(replyMsg.text, replyMsg.speaker)
+      enqueueSpeak(replyMsg.text, resolvedSpeaker)
 
       if (followUp) {
         setRoomState('speaking')
@@ -724,7 +738,7 @@ export default function RehearsalRoom({ navigate, session, updateSession }) {
         setPreRegenFollowUpState({ transcriptBeforeFollowUp: updatedTranscript, conditionsBeforeFollowUp: updatedConditions })
 
         setTimeout(() => {
-          setTypingPersonaId(followUp.speaker)
+          setTypingPersonaId(fuSpeaker)
           setRoomState('thinking')
         }, 2500)
 
@@ -735,7 +749,7 @@ export default function RehearsalRoom({ navigate, session, updateSession }) {
 
           const fuMsg = {
             id: Date.now() + 2,
-            speaker: followUp.speaker,
+            speaker: fuSpeaker,
             text: followUp.text,
             time: getCurrentTime(),
             isFollowUp: true,
@@ -746,9 +760,9 @@ export default function RehearsalRoom({ navigate, session, updateSession }) {
           setTypingPersonaId(null)
           setLocalTranscript(finalTranscript)
           setLocalConditions(finalConditions)
-          setActiveSpeaker(followUp.speaker)
+          setActiveSpeaker(fuSpeaker)
           setAppearingMsgId(fuMsg.id)
-          enqueueSpeak(fuMsg.text, followUp.speaker)
+          enqueueSpeak(fuMsg.text, fuSpeaker)
           updateSession({ transcript: finalTranscript, conditions: finalConditions })
           setPreRegenState({ transcriptBeforeAi, conditionsBeforeAi })
 
