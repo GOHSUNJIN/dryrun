@@ -12,15 +12,18 @@ export function loadSessions() {
 
 export function saveSessions(sessions) {
   let arr = sessions
-  while (arr.length > 0) {
+  while (true) {
     try {
       localStorage.setItem(SESSIONS_KEY, JSON.stringify(arr))
       return
     } catch {
+      if (arr.length === 0) {
+        try { localStorage.removeItem(SESSIONS_KEY) } catch {}
+        return
+      }
       arr = arr.slice(0, arr.length - 1)
     }
   }
-  console.warn('[storage] saveSessions: storage full, all sessions dropped')
 }
 
 export function saveSession(sessionSummary) {
