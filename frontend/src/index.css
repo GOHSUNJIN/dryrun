@@ -2437,7 +2437,9 @@ ul { list-style: none; }
 .past-empty-body {
   font-size: 0.9rem;
   color: var(--text-muted);
-  white-space: nowrap;
+  white-space: normal;
+  text-align: center;
+  max-width: 28ch;
   line-height: 1.5;
   margin-bottom: 4px;
 }
