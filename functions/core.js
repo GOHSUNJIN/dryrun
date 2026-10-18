@@ -737,13 +737,18 @@ export async function generateReport(proposalText, personaIds, transcript, condi
     );
   });
 
+  const allowedLabels = personaIds
+    .map(pid => defs[pid]?.role || pid)
+    .filter(Boolean)
+    .join('|') || 'General Reviewer';
+
   const system = `You are a preparation coach analysing a stakeholder rehearsal session.
 
 Return ONLY valid JSON with no markdown fences:
 {
   "weak_points": [
     {
-      "label": "Finance|Legal|Operations|Fact-Checker|Event Director|Event Finance|Event Safety|Event Programme|General Reviewer",
+      "label": "${allowedLabels}",
       "issue": "one-line summary of the gap",
       "fix": "concrete actionable suggestion under 60 words"
     }
@@ -765,7 +770,7 @@ Return ONLY valid JSON with no markdown fences:
 
 Rules:
 - Include 2 to 4 weak_points covering the main unaddressed concerns.
-- For weak_points: the "label" must be the role category (e.g. "Finance", "Legal", "Academic"); the "issue" must describe the presenter's gap as a topic or missing piece of content (e.g. "No payback period or cost breakdown provided"). Never name panelists, personas or people in the "issue" field. Write it as "what the presenter failed to cover", not "what the panelist wanted".
+- For weak_points: the "label" must be one of the roles from the selected panel: "${allowedLabels}". Never use a role that was not in the session. The "issue" must describe the presenter's gap as a topic or missing piece of content (e.g. "No payback period or cost breakdown provided"). Never name panelists, personas or people in the "issue" field. Write it as "what the presenter failed to cover", not "what the panelist wanted".
 - The transcript contains exactly ${presenterTurns} presenter turns (Turn 1 through Turn ${presenterTurns}). Include ${minMoments} to ${maxMoments} moments. Only reference turns that appear in the transcript. Do not invent or reference Turn ${presenterTurns + 1} or beyond.
 - For weak moments, the "better" field must be a first-person answer the presenter could speak word-for-word in the actual meeting. Write it as natural spoken language, not as coaching instructions (never "Acknowledge X and then Y", instead write "Our plan is X. We have already done Y..."). For strong moments, "better" is a brief coaching note on how to reinforce or extend the strength.
 - This is preparation coaching only. Do not include approval predictions or probability scores.

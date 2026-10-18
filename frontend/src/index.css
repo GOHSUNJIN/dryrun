@@ -2304,10 +2304,8 @@ ul { list-style: none; }
   justify-content: center;
 }
 
-/* Persona conditions tooltip */
-.persona-conditions-tip {
-  top: calc(100% + 8px);
-}
+/* Persona conditions tooltip — position set inline via JS */
+.persona-conditions-tip {}
 
 /* Report bottom action row */
 .report-bottom-actions {
@@ -3136,7 +3134,6 @@ ul { list-style: none; }
   .seat-role { display: block; font-size: 0.5625rem; }
   .seat-conditions { gap: 3px; }
   .seat-cond-dot { width: 5px; height: 5px; }
-  .persona-conditions-tip { top: auto; bottom: calc(100% + 8px); }
 
   .room-transcript { padding: 14px 14px 10px; gap: 14px; }
   .room-transcript-inner { margin-top: 0; padding: 12px 0 12px; }

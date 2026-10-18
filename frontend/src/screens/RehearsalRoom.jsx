@@ -19,14 +19,25 @@ function PersonaSeat({ persona, state, activeSpeaker, interruptSpeaker }) {
   const metCount    = persona.conditions.filter(c => c.met).length
   const totalCount  = persona.conditions.length
   const [showTip, setShowTip] = useState(false)
+  const [tipPos, setTipPos]   = useState({ top: 0, left: 0 })
+  const seatRef = useRef(null)
+
+  const computeTipPos = useCallback(() => {
+    if (!seatRef.current) return
+    const rect = seatRef.current.getBoundingClientRect()
+    const w = 220
+    const left = Math.max(8, Math.min(rect.left + rect.width / 2 - w / 2, window.innerWidth - w - 8))
+    setTipPos({ top: rect.bottom + 8, left })
+  }, [])
 
   return (
     <div
+      ref={seatRef}
       className={`persona-seat ${isLit ? 'active' : 'dimmed'} ${isThinking ? 'thinking' : ''}`}
       style={{ position: 'relative' }}
-      onMouseEnter={() => setShowTip(true)}
+      onMouseEnter={() => { computeTipPos(); setShowTip(true) }}
       onMouseLeave={() => setShowTip(false)}
-      onClick={() => setShowTip(s => !s)}
+      onClick={() => { computeTipPos(); setShowTip(s => !s) }}
     >
       <div className="seat-ring-wrap">
         <div
@@ -73,7 +84,7 @@ function PersonaSeat({ persona, state, activeSpeaker, interruptSpeaker }) {
         <div
           className="persona-conditions-tip"
           style={{
-            position: 'absolute', left: '50%', transform: 'translateX(-50%)',
+            position: 'fixed', top: tipPos.top, left: tipPos.left,
             background: 'rgba(12, 10, 9, 0.97)',
             border: `1px solid ${persona.color}40`,
             borderRadius: 10,
