@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Mic, MicOff, Send, ExternalLink, Loader, Volume2, VolumeX, Check, Copy, FileText, X as XIcon, RefreshCw, Home, ChevronDown } from 'lucide-react'
 import { PERSONAS, DEMO_TRANSCRIPT } from '../data.js'
@@ -80,15 +81,15 @@ function PersonaSeat({ persona, state, activeSpeaker, interruptSpeaker }) {
         {metCount}/{totalCount}
       </div>
 
-      {showTip && persona.conditions.length > 0 && (
+      {showTip && persona.conditions.length > 0 && createPortal(
         <div
           className="persona-conditions-tip"
           style={{
             position: 'fixed', top: tipPos.top, left: tipPos.left,
-            background: 'rgba(12, 10, 9, 0.97)',
+            background: 'rgb(12, 10, 9)',
             border: `1px solid ${persona.color}40`,
             borderRadius: 10,
-            padding: '11px 14px 13px', zIndex: 300,
+            padding: '11px 14px 13px', zIndex: 9999,
             minWidth: 196, maxWidth: 244,
             boxShadow: `0 16px 48px rgba(0,0,0,0.75), 0 0 0 1px rgba(255,255,255,0.04)`,
             pointerEvents: 'none',
@@ -125,7 +126,8 @@ function PersonaSeat({ persona, state, activeSpeaker, interruptSpeaker }) {
               </div>
             </div>
           ))}
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   )
@@ -882,7 +884,7 @@ export default function RehearsalRoom({ navigate, session, updateSession }) {
       linkedMeeting: session.linkedMeeting || '',
     })
 
-    if (session.demoMode) {
+    if (session.demoMode || turnCount === 0) {
       setGeneratingReport(true)
       const reportData = { demo: true, weak_points: [], moments: [] }
       const record = buildRecord(reportData)
