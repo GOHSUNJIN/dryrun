@@ -679,7 +679,7 @@ Set follow_up to null (not an object) when only one voice is needed.`;
   try {
     data = JSON.parse(response.text);
   } catch {
-    return { speaker: personaIds[0], text: '', conditions_met: [] };
+    return { speaker: personaIds[0], text: 'Could you elaborate on that point?', conditions_met: [] };
   }
   let speakerId = data.speaker_id || personaIds[0];
   if (!personaIds.includes(speakerId)) speakerId = personaIds[0];

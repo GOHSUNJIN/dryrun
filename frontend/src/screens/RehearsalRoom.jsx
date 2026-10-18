@@ -837,9 +837,10 @@ export default function RehearsalRoom({ navigate, session, updateSession }) {
         return
       }
 
+      const resolvedSpeaker = visiblePersonas.find(p => p.id === data.speaker)?.id ?? visiblePersonas[0]?.id
       const fuMsg = {
         id: Date.now() + 1,
-        speaker: data.speaker,
+        speaker: resolvedSpeaker,
         text: data.text,
         time: getCurrentTime(),
         isFollowUp: true,
@@ -853,9 +854,9 @@ export default function RehearsalRoom({ navigate, session, updateSession }) {
       setTypingPersonaId(null)
       setLocalTranscript(finalTranscript)
       setLocalConditions(finalConditions)
-      setActiveSpeaker(data.speaker)
+      setActiveSpeaker(resolvedSpeaker)
       setAppearingMsgId(fuMsg.id)
-      enqueueSpeak(fuMsg.text, fuMsg.speaker)
+      enqueueSpeak(fuMsg.text, resolvedSpeaker)
       updateSession({ transcript: finalTranscript, conditions: finalConditions })
       setPreRegenFollowUpState({ transcriptBeforeFollowUp, conditionsBeforeFollowUp })
 
