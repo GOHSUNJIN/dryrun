@@ -3115,15 +3115,18 @@ ul { list-style: none; }
   .settings-section { padding: 20px 18px; }
 
   /* Room */
-  .room-topbar { padding: 0 12px; height: 50px; }
+  .room-topbar { padding: 0 12px; height: 50px; gap: 10px; }
+  .room-topbar-left { flex: 1; min-width: 0; gap: 8px; }
+  .room-logo { flex-shrink: 0; }
   .room-topbar-center { display: none; }
-  .room-topbar-right { gap: 6px; }
+  .room-topbar-right { gap: 6px; flex-shrink: 0; }
   .room-logo-text { display: none; }
   .room-divider { display: none; }
-  .room-proposal-title { font-size: 0.8125rem; max-width: 130px; }
+  .room-proposal-title { font-size: 0.8125rem; max-width: none; min-width: 0; }
   .room-turn-counter { font-size: 0.6875rem; white-space: nowrap; }
   .room-elapsed { display: none; }
-  .room-topbar-home { display: none; }
+  /* !important beats the button's inline display: flex. The logo also goes home. */
+  .room-topbar-home { display: none !important; }
   .room-end-btn { padding: 6px 10px; font-size: 0.75rem; background: rgba(220,38,38,0.12) !important; border-color: rgba(220,38,38,0.3) !important; color: #FCA5A5 !important; }
   .room-end-text-short { display: inline; }
   .room-end-text-full  { display: none; }
